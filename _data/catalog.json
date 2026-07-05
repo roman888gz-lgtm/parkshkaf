@@ -1,92 +1,92 @@
 {
   "models": [
     {
-      "name": "ПШ-0812",
-      "width": "800",
-      "height": "1200",
-      "depth": "400",
-      "control": "Ручное",
-      "shelves": "1",
-      "price": "от 27 000 ₽",
-      "photo": "assets/shkaf-zakryt.jpg",
-      "badge": ""
-    },
-    {
-      "name": "ПШ-1015",
-      "width": "1000",
-      "height": "1500",
-      "depth": "450",
-      "control": "Ручное",
-      "shelves": "2",
-      "price": "от 34 500 ₽",
-      "photo": "assets/shkaf-zakryt.jpg",
-      "badge": ""
-    },
-    {
-      "name": "ПШ-1218",
-      "width": "1200",
-      "height": "1800",
-      "depth": "500",
-      "control": "Ручное",
-      "shelves": "3",
-      "price": "от 42 000 ₽",
-      "photo": "assets/shkaf-parking.jpg",
-      "badge": ""
-    },
-    {
-      "name": "ПШ-1520",
-      "width": "1500",
-      "height": "2000",
-      "depth": "550",
-      "control": "Ручное",
-      "shelves": "3",
-      "price": "от 52 000 ₽",
-      "photo": "assets/shkaf-parking.jpg",
-      "badge": ""
-    },
-    {
-      "name": "ПШ-1518А",
-      "width": "1500",
-      "height": "1800",
-      "depth": "550",
-      "control": "Автоматическое",
-      "shelves": "3",
-      "price": "от 58 000 ₽",
-      "photo": "assets/shkaf-otkryt.jpg",
-      "badge": "Авто"
-    },
-    {
-      "name": "ПШ-2018А",
-      "width": "2000",
-      "height": "1800",
-      "depth": "600",
-      "control": "Автоматическое",
-      "shelves": "4",
-      "price": "от 68 000 ₽",
-      "photo": "assets/shkaf-otkryt.jpg",
-      "badge": "Популярный"
-    },
-    {
-      "name": "ПШ-2520А",
+      "depth": "800",
+      "badge": "",
       "width": "2500",
       "height": "2000",
-      "depth": "650",
-      "control": "Автоматическое",
-      "shelves": "4",
-      "price": "от 74 000 ₽",
-      "photo": "assets/shkaf-parking.jpg",
-      "badge": "Авто"
+      "shelves": "2",
+      "price": "от 108000",
+      "name": "ПШ-0812",
+      "photo": "assets/shkaf-zakryt.jpg",
+      "control": "Ручное"
     },
     {
-      "name": "ПШ-3020А",
+      "depth": "450",
+      "badge": "",
+      "width": "1000",
+      "height": "1500",
+      "shelves": "2",
+      "price": "от 34 500 ₽",
+      "name": "ПШ-1015",
+      "photo": "assets/shkaf-zakryt.jpg",
+      "control": "Ручное"
+    },
+    {
+      "depth": "500",
+      "badge": "",
+      "width": "1200",
+      "height": "1800",
+      "shelves": "3",
+      "price": "от 42 000 ₽",
+      "name": "ПШ-1218",
+      "photo": "assets/shkaf-parking.jpg",
+      "control": "Ручное"
+    },
+    {
+      "depth": "550",
+      "badge": "",
+      "width": "1500",
+      "height": "2000",
+      "shelves": "3",
+      "price": "от 52 000 ₽",
+      "name": "ПШ-1520",
+      "photo": "assets/shkaf-parking.jpg",
+      "control": "Ручное"
+    },
+    {
+      "depth": "550",
+      "badge": "Авто",
+      "width": "1500",
+      "height": "1800",
+      "shelves": "3",
+      "price": "от 58 000 ₽",
+      "name": "ПШ-1518А",
+      "photo": "assets/shkaf-otkryt.jpg",
+      "control": "Автоматическое"
+    },
+    {
+      "depth": "600",
+      "badge": "Популярный",
+      "width": "2000",
+      "height": "1800",
+      "shelves": "4",
+      "price": "от 68 000 ₽",
+      "name": "ПШ-2018А",
+      "photo": "assets/shkaf-otkryt.jpg",
+      "control": "Автоматическое"
+    },
+    {
+      "depth": "650",
+      "badge": "Авто",
+      "width": "2500",
+      "height": "2000",
+      "shelves": "4",
+      "price": "от 74 000 ₽",
+      "name": "ПШ-2520А",
+      "photo": "assets/shkaf-parking.jpg",
+      "control": "Автоматическое"
+    },
+    {
+      "depth": "700",
+      "badge": "Авто",
       "width": "3000",
       "height": "2000",
-      "depth": "700",
-      "control": "Автоматическое",
       "shelves": "5",
       "price": "от 82 000 ₽",
+      "name": "ПШ-3020А",
       "photo": "assets/shkaf-parking.jpg",
-      "badge": "Авто"
+      "control": "Автоматическое"
     }
   ]
 }
