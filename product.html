@@ -5,10 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ролетный шкаф — карточка товара — ПАРКШКАФ</title>
   <meta name="description" content="Ролетный шкаф для машиноместа в паркинге: размеры, характеристики, выгоды и комплектация. Бесплатный замер и расчёт."/>
+  <link rel="canonical" href="https://parkshkaf.ru/product"/>
+  <meta property="og:locale" content="ru_RU"/>
+  <meta property="og:type" content="product"/>
+  <meta property="og:site_name" content="ПАРКШКАФ"/>
+  <meta property="og:title" content="Ролетный шкаф для паркинга — ПАРКШКАФ"/>
+  <meta property="og:description" content="Размеры, комплектация и цена ролетного шкафа для машиноместа. Бесплатный замер."/>
+  <meta property="og:url" content="https://parkshkaf.ru/product"/>
+  <meta property="og:image" content="https://parkshkaf.ru/assets/shkaf-parking.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
   <link rel="stylesheet" href="styles.css"/>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { corePlugins: { preflight: false } };</script>
-  <script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
+  <script defer src="seo.js"></script>
+  <link rel="stylesheet" href="assets/tailwind.css"/>
 </head>
 <body class="bg-white text-[#1a1f29]">
 
@@ -235,7 +244,7 @@
       <p class="text-blue-100 mb-8">Оставьте телефон — приедем на бесплатный замер и пришлём точную цену с монтажом.</p>
     </div>
     <div class="bg-white rounded-2xl p-7 shadow-xl fade-up text-left">
-      <form data-form class="grid sm:grid-cols-2 gap-4">
+      <form name="lead-product" method="POST" data-form class="grid sm:grid-cols-2 gap-4">
         <input type="text" class="form-input" placeholder="Ваше имя" required/>
         <input type="tel" class="form-input" placeholder="+7 (___) ___-__-__" required/>
         <input type="text" class="form-input sm:col-span-2" placeholder="Модель или размеры (необязательно)" data-model-field/>
@@ -303,7 +312,7 @@
         <a href="returns.html" class="text-gray-400 hover:text-white text-xs transition-colors">Возврат и обмен</a>
       </div>
       <p class="text-gray-500 text-xs leading-relaxed mb-1">ИП Харченко Артем Викторович · ИНН 771596385708 · ОГРНИП 324508100247102</p>
-      <p class="text-gray-500 text-xs leading-relaxed">Адрес: 141013, Московская обл., г. Мытищи, ул. Стрелковая, д. 17, офис 295 · E-mail: master@parkshkaf.ru</p>
+      <p class="text-gray-500 text-xs leading-relaxed">Адрес: 141013, Московская область, г. Мытищи, ул. Стрелковая, д. 17 · E-mail: master@parkshkaf.ru</p>
     </div>
     <div class="border-t border-[#1B3A5B] mt-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
       <p class="text-gray-500 text-sm">© 2026 ПАРКШКАФ. Все права защищены.</p>
@@ -364,9 +373,48 @@ const MODELS = {
 (function(){
   const params = new URLSearchParams(location.search);
   const key = params.get('m');
-  const m = MODELS[key] || MODELS["ПШ-2018А"];
+  const modelKey = MODELS[key] ? key : "ПШ-2018А";
+  const m = MODELS[modelKey];
+  const siteUrl = 'https://parkshkaf.ru';
+  const productUrl = siteUrl + '/product?m=' + encodeURIComponent(modelKey);
+  const productDescription = m.lead + ' Бесплатный замер и расчёт в Москве и Московской области.';
 
   document.title = m.title + " — ПАРКШКАФ";
+  const descriptionMeta = document.querySelector('meta[name="description"]');
+  if (descriptionMeta) descriptionMeta.content = productDescription;
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.href = productUrl;
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  const ogDescription = document.querySelector('meta[property="og:description"]');
+  const ogUrl = document.querySelector('meta[property="og:url"]');
+  const ogImage = document.querySelector('meta[property="og:image"]');
+  if (ogTitle) ogTitle.content = m.title + ' — ПАРКШКАФ';
+  if (ogDescription) ogDescription.content = productDescription;
+  if (ogUrl) ogUrl.content = productUrl;
+  if (ogImage) ogImage.content = siteUrl + '/' + m.img;
+
+  const price = Number(m.price.replace(/[^\d]/g, ''));
+  const productSchema = document.createElement('script');
+  productSchema.type = 'application/ld+json';
+  productSchema.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: m.title,
+    sku: modelKey,
+    image: [siteUrl + '/' + m.img],
+    description: productDescription,
+    brand: { '@type': 'Brand', name: 'ПАРКШКАФ' },
+    offers: {
+      '@type': 'Offer',
+      url: productUrl,
+      priceCurrency: 'RUB',
+      price: price,
+      availability: 'https://schema.org/PreOrder',
+      itemCondition: 'https://schema.org/NewCondition'
+    }
+  });
+  document.head.appendChild(productSchema);
+
   const set = (sel, val) => { const el=document.querySelector(sel); if(el) el.textContent=val; };
   set('[data-title]', m.title);
   set('[data-bc]', m.title.replace('Ролетный шкаф ','').replace('Металлический стеллаж ',''));
@@ -390,4 +438,16 @@ const MODELS = {
   if (mf) mf.value = m.title;
 
   // галерея: переключение по миниатюрам
-  document.querySelectorAll('#thumbs .thu
+  document.querySelectorAll('#thumbs .thumb').forEach(thumb => {
+    thumb.addEventListener('click', () => {
+      const src = thumb.dataset.src;
+      if (src && mainImg) mainImg.src = src;
+      document.querySelectorAll('#thumbs .thumb').forEach(item => item.classList.remove('active'));
+      thumb.classList.add('active');
+    });
+  });
+}());
+</script>
+<script src="main.js"></script>
+</body>
+</html>
