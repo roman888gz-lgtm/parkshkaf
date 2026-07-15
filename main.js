@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   });
 
-  /* Form submit handler: Netlify stores each lead in the site's Forms panel. */
+  /* Form submit handler: requests are delivered by the site's PHP endpoint. */
   const assignFieldNames = form => {
     form.querySelectorAll('input, textarea, select').forEach(field => {
       if (field.name || field.type === 'submit' || field.type === 'button') return;
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = new FormData(form);
         data.set('form-name', form.getAttribute('name'));
         data.set('page_url', window.location.href);
-        const response = await fetch('/', {
+        const response = await fetch(form.dataset.endpoint || 'send.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams(data).toString()
