@@ -5,6 +5,9 @@ const ADMIN_CONFIG_FILE = __DIR__ . '/config.php';
 const ADMIN_SETUP_LOCK_FILE = __DIR__ . '/setup.lock';
 const ADMIN_CATALOG_FILE = __DIR__ . '/../_data/catalog.json';
 const ADMIN_UPLOAD_DIR = __DIR__ . '/../assets/uploads';
+const ADMIN_MAX_GALLERY_IMAGES = 12;
+const ADMIN_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const ADMIN_MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
 function admin_is_https(): bool
 {
@@ -180,26 +183,53 @@ function admin_photo_path(string $value): ?string
         return '';
     }
 
-    return preg_match('#^assets/(?:[A-Za-z0-9][A-Za-z0-9._/-]*)$#', $value) ? $value : null;
-}
-
-function admin_handle_image_upload(array &$errors): ?string
-{
-    if (!isset($_FILES['photo_upload']) || ($_FILES['photo_upload']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+    if (!preg_match('#^assets/(?:[A-Za-z0-9][A-Za-z0-9._/-]*)$#', $value)) {
         return null;
     }
 
-    $file = $_FILES['photo_upload'];
+    return preg_match('/\.(?:jpe?g|png|webp|gif)$/i', $value) ? $value : null;
+}
+
+function admin_video_path(string $value): ?string
+{
+    $value = ltrim(trim($value), '/');
+    if ($value === '') {
+        return '';
+    }
+
+    if (!preg_match('#^assets/(?:[A-Za-z0-9][A-Za-z0-9._/-]*)$#', $value)) {
+        return null;
+    }
+
+    return preg_match('/\.(?:mp4|webm)$/i', $value) ? $value : null;
+}
+
+function admin_ensure_upload_dir(array &$errors, string $label): bool
+{
+    if (is_dir(ADMIN_UPLOAD_DIR) || mkdir(ADMIN_UPLOAD_DIR, 0755, true) || is_dir(ADMIN_UPLOAD_DIR)) {
+        return true;
+    }
+
+    $errors[] = 'Не удалось создать папку для ' . $label . '.';
+    return false;
+}
+
+function admin_store_image_upload(array $file, array &$errors): ?string
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         $errors[] = 'Не удалось загрузить изображение.';
         return null;
     }
-    if (!is_uploaded_file($file['tmp_name']) || (int) $file['size'] > 5 * 1024 * 1024) {
+    if (!is_uploaded_file((string) ($file['tmp_name'] ?? '')) || (int) ($file['size'] ?? 0) > ADMIN_MAX_IMAGE_BYTES) {
         $errors[] = 'Изображение должно быть загружено через форму и весить не более 5 МБ.';
         return null;
     }
 
-    $image = @getimagesize($file['tmp_name']);
+    $image = @getimagesize((string) $file['tmp_name']);
     $extensions = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
@@ -212,8 +242,7 @@ function admin_handle_image_upload(array &$errors): ?string
         return null;
     }
 
-    if (!is_dir(ADMIN_UPLOAD_DIR) && !mkdir(ADMIN_UPLOAD_DIR, 0755, true) && !is_dir(ADMIN_UPLOAD_DIR)) {
-        $errors[] = 'Не удалось создать папку для изображений.';
+    if (!admin_ensure_upload_dir($errors, 'медиафайлов')) {
         return null;
     }
 
@@ -225,12 +254,156 @@ function admin_handle_image_upload(array &$errors): ?string
     }
 
     $target = ADMIN_UPLOAD_DIR . '/' . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $target)) {
+    if (!move_uploaded_file((string) $file['tmp_name'], $target)) {
         $errors[] = 'Не удалось сохранить изображение на сервере.';
         return null;
     }
     @chmod($target, 0644);
     return 'assets/uploads/' . $filename;
+}
+
+function admin_handle_image_upload(array &$errors): ?string
+{
+    return isset($_FILES['photo_upload']) && is_array($_FILES['photo_upload'])
+        ? admin_store_image_upload($_FILES['photo_upload'], $errors)
+        : null;
+}
+
+function admin_handle_gallery_uploads(array &$errors): array
+{
+    $files = $_FILES['gallery_upload'] ?? null;
+    if (!is_array($files) || !is_array($files['name'] ?? null)) {
+        return [];
+    }
+
+    $total = count($files['name']);
+    if ($total > ADMIN_MAX_GALLERY_IMAGES - 1) {
+        $errors[] = 'За один раз можно добавить не более ' . (ADMIN_MAX_GALLERY_IMAGES - 1) . ' дополнительных фото.';
+        return [];
+    }
+
+    $paths = [];
+    for ($index = 0; $index < $total; $index++) {
+        $path = admin_store_image_upload([
+            'name' => $files['name'][$index] ?? '',
+            'type' => $files['type'][$index] ?? '',
+            'tmp_name' => $files['tmp_name'][$index] ?? '',
+            'error' => $files['error'][$index] ?? UPLOAD_ERR_NO_FILE,
+            'size' => $files['size'][$index] ?? 0,
+        ], $errors);
+        if ($path !== null) {
+            $paths[] = $path;
+        }
+    }
+
+    return $paths;
+}
+
+function admin_handle_video_upload(array &$errors): ?string
+{
+    if (!isset($_FILES['video_upload']) || !is_array($_FILES['video_upload'])) {
+        return null;
+    }
+
+    $file = $_FILES['video_upload'];
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        $errors[] = 'Не удалось загрузить видео.';
+        return null;
+    }
+    if (!is_uploaded_file((string) ($file['tmp_name'] ?? '')) || (int) ($file['size'] ?? 0) > ADMIN_MAX_VIDEO_BYTES) {
+        $errors[] = 'Видео должно быть загружено через форму и весить не более 50 МБ.';
+        return null;
+    }
+
+    $mimeTypes = ['video/mp4' => 'mp4', 'video/webm' => 'webm'];
+    try {
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file((string) $file['tmp_name']);
+    } catch (Throwable) {
+        $mime = false;
+    }
+    if (!is_string($mime) || !isset($mimeTypes[$mime])) {
+        $errors[] = 'Поддерживаются только видео MP4 и WebM.';
+        return null;
+    }
+    if (!admin_ensure_upload_dir($errors, 'медиафайлов')) {
+        return null;
+    }
+
+    try {
+        $filename = 'product-video-' . date('Ymd-His') . '-' . bin2hex(random_bytes(5)) . '.' . $mimeTypes[$mime];
+    } catch (Throwable) {
+        $errors[] = 'Не удалось подготовить имя видеофайла.';
+        return null;
+    }
+
+    $target = ADMIN_UPLOAD_DIR . '/' . $filename;
+    if (!move_uploaded_file((string) $file['tmp_name'], $target)) {
+        $errors[] = 'Не удалось сохранить видео на сервере.';
+        return null;
+    }
+    @chmod($target, 0644);
+    return 'assets/uploads/' . $filename;
+}
+
+function admin_gallery_paths_from_request(array &$errors): array
+{
+    $rawValue = $_POST['gallery_photos'] ?? '';
+    if (!is_string($rawValue)) {
+        return [];
+    }
+    if (strlen($rawValue) > 3000) {
+        $errors[] = 'Список дополнительных фото слишком длинный.';
+        return [];
+    }
+
+    $paths = [];
+    foreach (preg_split('/\R/u', $rawValue) ?: [] as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
+        $path = admin_photo_path($line);
+        if ($path === null) {
+            $errors[] = 'Каждый путь к дополнительному фото должен начинаться с assets/ и вести к JPG, PNG, WEBP или GIF.';
+            continue;
+        }
+        if (!is_file(__DIR__ . '/../' . $path)) {
+            $errors[] = 'Одно из дополнительных фото не найдено: ' . $path;
+            continue;
+        }
+        $paths[] = $path;
+    }
+
+    return array_values(array_unique($paths));
+}
+
+function admin_model_gallery_photos(array $model): array
+{
+    $primary = admin_photo_path((string) ($model['photo'] ?? ''));
+    $paths = $primary !== null && $primary !== '' ? [$primary] : [];
+    if (isset($model['photos']) && is_array($model['photos'])) {
+        foreach ($model['photos'] as $value) {
+            $path = is_string($value) ? admin_photo_path($value) : null;
+            if ($path !== null && $path !== '') {
+                $paths[] = $path;
+            }
+        }
+    }
+
+    return array_values(array_unique($paths));
+}
+
+function admin_model_extra_gallery_photos(array $model): array
+{
+    $photos = admin_model_gallery_photos($model);
+    $primary = admin_photo_path((string) ($model['photo'] ?? ''));
+    if ($primary !== null && $primary !== '') {
+        $photos = array_values(array_filter($photos, static fn (string $photo): bool => $photo !== $primary));
+    }
+    return $photos;
 }
 
 function admin_model_from_request(array $models, ?int $editingIndex, array &$errors): array
@@ -246,6 +419,7 @@ function admin_model_from_request(array $models, ?int $editingIndex, array &$err
         'control' => admin_text('control', 100),
         'badge' => admin_text('badge', 60),
         'photo' => admin_text('photo', 200),
+        'video' => admin_text('video', 200),
         'description' => admin_text('description', 1500),
     ];
 
@@ -283,6 +457,29 @@ function admin_model_from_request(array $models, ?int $editingIndex, array &$err
         if (!is_file(__DIR__ . '/../' . $photo)) {
             $errors[] = 'Указанный файл изображения не найден. Загрузите фото или проверьте путь.';
         }
+    }
+
+    $galleryPhotos = admin_gallery_paths_from_request($errors);
+    $galleryPhotos = array_merge($galleryPhotos, admin_handle_gallery_uploads($errors));
+    $model['photos'] = array_values(array_unique(array_merge([$model['photo']], $galleryPhotos)));
+    if (count($model['photos']) > ADMIN_MAX_GALLERY_IMAGES) {
+        $errors[] = 'У товара может быть не более ' . ADMIN_MAX_GALLERY_IMAGES . ' фото, включая основное.';
+    }
+
+    if (isset($_POST['remove_video']) && $_POST['remove_video'] === '1') {
+        $model['video'] = '';
+    }
+    $uploadedVideo = admin_handle_video_upload($errors);
+    if ($uploadedVideo !== null) {
+        $model['video'] = $uploadedVideo;
+    }
+    $video = admin_video_path($model['video']);
+    if ($video === null) {
+        $errors[] = 'Путь к видео должен начинаться с assets/ и вести к MP4 или WebM.';
+    } elseif ($video !== '' && !is_file(__DIR__ . '/../' . $video)) {
+        $errors[] = 'Указанный видеофайл не найден. Загрузите видео или проверьте путь.';
+    } else {
+        $model['video'] = $video;
     }
 
     return $model;

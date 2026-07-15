@@ -81,15 +81,11 @@
       <div class="fade-up">
         <div class="gallery-main roller-wrap shadow-lg mb-3" data-roller style="aspect-ratio:4/3;">
           <img id="main-img" src="assets/shkaf-otkryt.jpg" alt="Ролетный шкаф"/>
+          <video id="main-video" class="hidden" controls playsinline preload="metadata"></video>
           <div class="roller-shutter"></div>
           <div class="roller-handle"></div>
         </div>
-        <div class="grid grid-cols-4 gap-3" id="thumbs">
-          <div class="thumb active h-20" data-src="assets/shkaf-otkryt.jpg"><img src="assets/shkaf-otkryt.jpg" alt="Открытый шкаф"/></div>
-          <div class="thumb h-20" data-src="assets/shkaf-zakryt.jpg"><img src="assets/shkaf-zakryt.jpg" alt="Закрытый шкаф"/></div>
-          <div class="thumb h-20" data-src="assets/shkaf-parking.jpg"><img src="assets/shkaf-parking.jpg" alt="Шкаф в паркинге"/></div>
-          <div class="thumb h-20" data-src="assets/stellazh.jpg"><img src="assets/stellazh.jpg" alt="Стеллаж внутри"/></div>
-        </div>
+        <div class="grid grid-cols-4 gap-3" id="thumbs" aria-label="Галерея товара"></div>
         <p class="text-xs text-gray-400 mt-3 flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-[#FF6A1A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
           Реальные фото с установленных объектов в паркинге
@@ -386,6 +382,18 @@ const MODELS = {
   const safePhoto = function(value){
     return /^assets\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(String(value || "")) ? String(value) : "assets/shkaf-zakryt.jpg";
   };
+  const safeVideo = function(value){
+    const path = String(value || "");
+    return /^assets\/[A-Za-z0-9][A-Za-z0-9._/-]*\.(?:mp4|webm)$/i.test(path) ? path : "";
+  };
+  const photosFromCatalog = function(entry, fallbackPhoto){
+    const values = Array.isArray(entry && entry.photos) ? entry.photos : [entry && entry.photo];
+    const photos = values.map(safePhoto).filter(function(photo, index, all){
+      return photo && all.indexOf(photo) === index;
+    });
+    if (!photos.length) photos.push(safePhoto(fallbackPhoto));
+    return photos;
+  };
   const text = function(value, defaultValue){
     return String(value == null || value === "" ? defaultValue : value);
   };
@@ -404,6 +412,9 @@ const MODELS = {
       ["Гарантия", "2 года"]
     ]
   } : (legacy || fallback);
+  m.photos = catalogEntry ? photosFromCatalog(catalogEntry, m.img) : [safePhoto(m.img)];
+  m.img = m.photos[0];
+  m.video = catalogEntry ? safeVideo(catalogEntry.video) : '';
   const siteUrl = 'https://parkshkaf.ru';
   const productUrl = siteUrl + '/product?m=' + encodeURIComponent(modelKey);
   const productDescription = m.lead + ' Бесплатный замер и расчёт в Москве и Московской области.';
@@ -430,7 +441,7 @@ const MODELS = {
     '@type': 'Product',
     name: m.title,
     sku: modelKey,
-    image: [siteUrl + '/' + m.img],
+    image: m.photos.map(function(photo){ return siteUrl + '/' + photo; }),
     description: productDescription,
     brand: { '@type': 'Brand', name: 'ПАРКШКАФ' },
     offers: {
@@ -458,23 +469,67 @@ const MODELS = {
     ).join('');
   }
 
-  // главное фото = фото модели; миниатюра помечается активной
+  // Галерея: все загруженные фото и, при наличии, одно видео.
   const mainImg = document.getElementById('main-img');
-  if (mainImg) mainImg.src = m.img;
+  const mainVideo = document.getElementById('main-video');
+  const roller = document.querySelector('[data-roller]');
+  const thumbs = document.getElementById('thumbs');
+  const media = m.photos.map(function(photo){ return {type:'photo', source:photo}; });
+  if (m.video) media.push({type:'video', source:m.video});
+
+  const selectMedia = function(item, activeButton){
+    if (!mainImg || !mainVideo) return;
+    const isVideo = item.type === 'video';
+    if (isVideo) {
+      mainImg.hidden = true;
+      mainVideo.hidden = false;
+      mainVideo.classList.remove('hidden');
+      if (mainVideo.getAttribute('src') !== item.source) {
+        mainVideo.src = item.source;
+        mainVideo.load();
+      }
+    } else {
+      mainVideo.pause();
+      mainVideo.hidden = true;
+      mainVideo.classList.add('hidden');
+      mainImg.hidden = false;
+      mainImg.src = item.source;
+      mainImg.alt = m.title;
+    }
+    if (roller) roller.classList.toggle('media-video', isVideo);
+    if (thumbs) thumbs.querySelectorAll('.thumb').forEach(function(button){
+      button.classList.toggle('active', button === activeButton);
+      button.setAttribute('aria-current', button === activeButton ? 'true' : 'false');
+    });
+  };
+
+  if (thumbs && mainImg && mainVideo) {
+    thumbs.innerHTML = '';
+    media.forEach(function(item, index){
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'thumb h-20';
+      button.setAttribute('aria-label', item.type === 'video' ? 'Открыть видео товара' : 'Открыть фото ' + (index + 1));
+      if (item.type === 'video') {
+        button.classList.add('video-thumb');
+        button.innerHTML = '<span aria-hidden="true">▶</span><span>Видео</span>';
+      } else {
+        const image = document.createElement('img');
+        image.src = item.source;
+        image.alt = m.title + ', фото ' + (index + 1);
+        image.loading = 'lazy';
+        button.appendChild(image);
+      }
+      button.addEventListener('click', function(){ selectMedia(item, button); });
+      thumbs.appendChild(button);
+      if (index === 0) selectMedia(item, button);
+    });
+  }
 
   // префилл поля модели в форме
   const mf = document.querySelector('[data-model-field]');
   if (mf) mf.value = m.title;
 
-  // галерея: переключение по миниатюрам
-  document.querySelectorAll('#thumbs .thumb').forEach(thumb => {
-    thumb.addEventListener('click', () => {
-      const src = thumb.dataset.src;
-      if (src && mainImg) mainImg.src = src;
-      document.querySelectorAll('#thumbs .thumb').forEach(item => item.classList.remove('active'));
-      thumb.classList.add('active');
-    });
-  });
 }());
 </script>
 <script src="main.js"></script>
