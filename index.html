@@ -3,9 +3,20 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>ПАРКШКАФ — Ролетные шкафы и стеллажи для паркинга</title>
+  <title>Ролетные шкафы в паркинг в Москве — ПАРКШКАФ</title>
   <meta name="description" content="Производство и монтаж ролетных шкафов на машиноместо в паркинге. Защита вещей, свободное пространство. Бесплатный замер."/>
+  <link rel="canonical" href="https://parkshkaf.ru/"/>
+  <meta property="og:locale" content="ru_RU"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ПАРКШКАФ"/>
+  <meta property="og:title" content="Ролетные шкафы в паркинг в Москве — ПАРКШКАФ"/>
+  <meta property="og:description" content="Ролетные шкафы и стеллажи для машиномест в Москве и Московской области. Производство и монтаж под ключ."/>
+  <meta property="og:url" content="https://parkshkaf.ru/"/>
+  <meta property="og:image" content="https://parkshkaf.ru/assets/shkaf-parking.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
   <link rel="stylesheet" href="styles.css"/>
+  <script defer src="seo.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { corePlugins: { preflight: false } };</script>
   <script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
@@ -138,7 +149,7 @@
               <p class="text-blue-100/80 text-xs">Перезвоним в течение 30 минут</p>
             </div>
           </div>
-          <form data-form class="space-y-3">
+          <form name="lead-home-hero" method="POST" data-netlify="true" data-form class="space-y-3">
             <input type="text" class="form-input-glass" placeholder="Ваше имя" required/>
             <input type="tel" class="form-input-glass" placeholder="+7 (___) ___-__-__" required/>
             <div class="consent-row glass">
@@ -233,7 +244,7 @@
         <div data-step="4" hidden>
           <h3 class="text-lg font-bold text-[#1a1f29] mb-2">Куда прислать расчёт?</h3>
           <p class="text-sm text-gray-500 mb-4">Оставьте телефон — пришлём цену и каталог, перезвоним в течение 30 минут.</p>
-          <form data-form class="space-y-3">
+          <form name="lead-home-quiz" method="POST" data-netlify="true" data-form class="space-y-3">
             <input type="text" class="form-input" placeholder="Ваше имя" required/>
             <input type="tel" class="form-input" placeholder="+7 (___) ___-__-__" required/>
             <input type="hidden" data-quiz-answers/>
@@ -674,7 +685,7 @@
       <p class="text-blue-100 mb-8">Приедем, замерим ваше машиноместо и пришлём точную цену с монтажом. Перезвоним в течение 30 минут.</p>
     </div>
     <div class="bg-white rounded-2xl p-7 shadow-xl fade-up text-left">
-      <form data-form class="grid sm:grid-cols-2 gap-4">
+      <form name="lead-home-footer" method="POST" data-netlify="true" data-form class="grid sm:grid-cols-2 gap-4">
         <input type="text" class="form-input" placeholder="Ваше имя" required/>
         <input type="tel" class="form-input" placeholder="+7 (___) ___-__-__" required/>
         <div class="consent-row sm:col-span-2">
@@ -755,4 +766,10 @@
   if (window.netlifyIdentity) {
     window.netlifyIdentity.on("init", user => {
       if (!user) {
-        window.netlifyIdentity.on("login", () => { document.location.href = "
+        window.netlifyIdentity.on("login", () => { document.location.href = "/admin/"; });
+      }
+    });
+  }
+</script>
+</body>
+</html>

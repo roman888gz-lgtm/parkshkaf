@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Контакты — ПАРКШКАФ</title>
   <meta name="description" content="Контакты ПАРКШКАФ. Оставьте заявку на бесплатный замер — перезвоним в течение 30 минут."/>
+  <link rel="canonical" href="https://parkshkaf.ru/contacts"/>
+  <meta property="og:locale" content="ru_RU"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ПАРКШКАФ"/>
+  <meta property="og:title" content="Контакты ПАРКШКАФ — бесплатный замер"/>
+  <meta property="og:description" content="Оставьте заявку на замер ролетного шкафа для машиноместа в Москве и области."/>
+  <meta property="og:url" content="https://parkshkaf.ru/contacts"/>
+  <meta property="og:image" content="https://parkshkaf.ru/assets/shkaf-parking.jpg"/>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
   <link rel="stylesheet" href="styles.css"/>
+  <script defer src="seo.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { corePlugins: { preflight: false } };</script>
   <script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
@@ -69,7 +79,7 @@
         <h2 class="text-2xl font-bold text-[#1a1f29] mb-2">Оставить заявку</h2>
         <p class="text-[#5b6470] text-sm mb-6">Перезвоним в течение 30 минут в рабочее время. Замер — бесплатно и ни к чему не обязывает.</p>
         <div class="bg-white border border-gray-200 rounded-2xl p-7 shadow-sm">
-          <form data-form class="space-y-4">
+          <form name="lead-contacts" method="POST" data-netlify="true" data-form class="space-y-4">
             <div class="grid sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-semibold text-[#1a1f29] mb-1.5">Ваше имя <span class="text-red-400">*</span></label>

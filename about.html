@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>О компании — ПАРКШКАФ</title>
   <meta name="description" content="ПАРКШКАФ — производство и монтаж ролетных шкафов и стеллажей для паркинга. Собственное производство, опытная команда."/>
+  <link rel="canonical" href="https://parkshkaf.ru/about"/>
+  <meta property="og:locale" content="ru_RU"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="ПАРКШКАФ"/>
+  <meta property="og:title" content="О компании ПАРКШКАФ"/>
+  <meta property="og:description" content="Производим и устанавливаем ролетные шкафы и стеллажи для паркингов Москвы и области."/>
+  <meta property="og:url" content="https://parkshkaf.ru/about"/>
+  <meta property="og:image" content="https://parkshkaf.ru/assets/shkaf-parking.jpg"/>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
   <link rel="stylesheet" href="styles.css"/>
+  <script defer src="seo.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { corePlugins: { preflight: false } };</script>
   <script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
@@ -186,7 +196,7 @@
       <p class="text-blue-100 mb-8">Оставьте заявку — менеджер ответит на все вопросы и организует бесплатный замер.</p>
     </div>
     <div class="bg-white border border-gray-200 rounded-2xl p-7 shadow-sm fade-up">
-      <form data-form class="grid sm:grid-cols-2 gap-4">
+      <form name="lead-about" method="POST" data-netlify="true" data-form class="grid sm:grid-cols-2 gap-4">
         <input type="text" class="form-input" placeholder="Ваше имя" required/>
         <input type="tel" class="form-input" placeholder="+7 (___) ___-__-__" required/>
         <div class="consent-row sm:col-span-2">

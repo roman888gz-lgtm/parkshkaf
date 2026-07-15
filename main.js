@@ -69,9 +69,34 @@ document.addEventListener('DOMContentLoaded', () => {
     render();
   });
 
-  /* Form submit handler */
+  /* Form submit handler: Netlify stores each lead in the site's Forms panel. */
+  const assignFieldNames = form => {
+    form.querySelectorAll('input, textarea, select').forEach(field => {
+      if (field.name || field.type === 'submit' || field.type === 'button') return;
+      if (field.matches('[data-quiz-answers]')) field.name = 'quiz_answers';
+      else if (field.matches('[data-model-field]')) field.name = 'model';
+      else if (field.type === 'tel') field.name = 'phone';
+      else if (field.type === 'checkbox') field.name = 'consent';
+      else if (field.tagName === 'TEXTAREA') field.name = 'message';
+      else field.name = 'name';
+    });
+  };
+
+  const showFormError = (form, message) => {
+    let error = form.querySelector('[data-error]');
+    if (!error) {
+      error = document.createElement('p');
+      error.dataset.error = '';
+      error.className = 'text-center py-3 text-red-600 text-sm bg-red-50 rounded-lg border border-red-200';
+      form.appendChild(error);
+    }
+    error.textContent = message;
+    error.classList.remove('hidden');
+  };
+
   document.querySelectorAll('form[data-form]').forEach(form => {
-    form.addEventListener('submit', e => {
+    assignFieldNames(form);
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       const consent = form.querySelector('[data-consent]');
       if (consent && !consent.checked) {
@@ -82,12 +107,29 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const success = form.querySelector('[data-success]');
       const btn = form.querySelector('button[type="submit"]');
+      const originalButtonText = btn ? btn.textContent : '';
+      const error = form.querySelector('[data-error]');
+      if (error) error.classList.add('hidden');
       if (btn) { btn.disabled = true; btn.textContent = 'Отправка...'; }
-      setTimeout(() => {
+
+      try {
+        const data = new FormData(form);
+        data.set('form-name', form.getAttribute('name'));
+        data.set('page_url', window.location.href);
+        const response = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(data).toString()
+        });
+
+        if (!response.ok) throw new Error('Form submission failed');
         form.querySelectorAll('input,textarea').forEach(el => { el.disabled = true; });
         if (success) success.classList.remove('hidden');
         if (btn) btn.classList.add('hidden');
-      }, 600);
+      } catch (error) {
+        if (btn) { btn.disabled = false; btn.textContent = originalButtonText; }
+        showFormError(form, 'Не удалось отправить заявку. Позвоните нам по телефону +7 (499) 964-56-69.');
+      }
     });
   });
 
