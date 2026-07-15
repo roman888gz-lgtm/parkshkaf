@@ -370,11 +370,40 @@ const MODELS = {
     specs:[["Размер (Ш×Г×В)","1200×500×2200 мм"],["Полки","6 шт. (регулир.)"],["Нагрузка","150 кг/полка"],["Покрытие","Цинк / порошок"],["Сборка","Без сварки"],["Цвет","Серый"],["Страна","Россия"],["Гарантия","2 года"]]}
 };
 
-(function(){
+(async function(){
   const params = new URLSearchParams(location.search);
   const key = params.get('m');
-  const modelKey = MODELS[key] ? key : "ПШ-2018А";
-  const m = MODELS[modelKey];
+  let catalogEntry = null;
+  try {
+    const response = await fetch("_data/catalog.json", {cache:"no-store"});
+    const data = await response.json();
+    catalogEntry = (data.models || []).find(function(item){ return item && item.name === key; }) || null;
+  } catch (error) {}
+
+  const legacy = MODELS[key] || null;
+  const fallback = MODELS["ПШ-2018А"];
+  const modelKey = catalogEntry ? catalogEntry.name : (legacy ? key : "ПШ-2018А");
+  const safePhoto = function(value){
+    return /^assets\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(String(value || "")) ? String(value) : "assets/shkaf-zakryt.jpg";
+  };
+  const text = function(value, defaultValue){
+    return String(value == null || value === "" ? defaultValue : value);
+  };
+  const m = catalogEntry ? {
+    title: text(catalogEntry.title, legacy ? legacy.title : "Ролетный шкаф " + catalogEntry.name),
+    control: text(catalogEntry.control, legacy ? legacy.control : "Ручное управление"),
+    price: text(catalogEntry.price, legacy ? legacy.price : "Цена по запросу"),
+    lead: text(catalogEntry.description, legacy ? legacy.lead : "Ролетный шкаф для хранения вещей на парковочном месте. Подберём размеры и комплектацию."),
+    img: safePhoto(catalogEntry.photo || (legacy && legacy.img)),
+    specs: [
+      ["Размер (Ш×В)", text(catalogEntry.width, "—") + " × " + text(catalogEntry.height, "—") + " мм"],
+      ["Глубина", text(catalogEntry.depth, "—") + " мм"],
+      ["Управление", text(catalogEntry.control, legacy ? legacy.control : "—")],
+      ["Полки", text(catalogEntry.shelves, "—") + " шт."],
+      ["Страна", "Россия"],
+      ["Гарантия", "2 года"]
+    ]
+  } : (legacy || fallback);
   const siteUrl = 'https://parkshkaf.ru';
   const productUrl = siteUrl + '/product?m=' + encodeURIComponent(modelKey);
   const productDescription = m.lead + ' Бесплатный замер и расчёт в Москве и Московской области.';

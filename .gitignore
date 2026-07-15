@@ -5,3 +5,6 @@ node_modules/
 *.log
 .claude/
 memory/
+admin/config.php
+admin/setup.lock
+assets/uploads/
