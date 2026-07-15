@@ -14,7 +14,7 @@
     priceRange: '₽₽',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'ул. Стрелковая, д. 17, офис 295',
+      streetAddress: 'ул. Стрелковая, д. 17',
       addressLocality: 'Мытищи',
       addressRegion: 'Московская область',
       postalCode: '141013',

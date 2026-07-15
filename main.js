@@ -114,6 +114,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const data = new FormData(form);
+        data.set('consent', consent && consent.checked ? 'yes' : '');
+        data.set('consent_version', '2026-07-15');
+        data.set('privacy_version', '2026-07-15');
         data.set('form-name', form.getAttribute('name'));
         data.set('page_url', window.location.href);
         const response = await fetch(form.dataset.endpoint || 'send.php', {
@@ -161,73 +164,60 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   })();
 
-  /* Motion scroll animations */
-  if (typeof Motion === 'undefined') {
-    document.querySelectorAll('[data-roller]').forEach(r => r.classList.add('open'));
-    document.querySelectorAll('[data-count]').forEach(el => {
-      el.textContent = (parseFloat(el.dataset.count) || 0).toLocaleString('ru-RU') + (el.dataset.suffix || '');
-    });
-    return;
-  }
-
-  const { animate, inView, stagger } = Motion;
+  /* Local scroll animations. No third-party animation library is loaded. */
   const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ease = [0.25, 0.1, 0.25, 1];
-
-  if (noMotion) {
+  const setFinalCounter = el => {
+    el.textContent = (parseFloat(el.dataset.count) || 0).toLocaleString('ru-RU') + (el.dataset.suffix || '');
+  };
+  const reveal = el => {
+    el.style.transition = 'opacity .55s cubic-bezier(.25,.1,.25,1), transform .55s cubic-bezier(.25,.1,.25,1)';
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'none'; });
+  };
+  const showWithoutMotion = () => {
     document.querySelectorAll('.fade-up, .fade-in, .fade-left, .fade-right, .zoom-in').forEach(el => {
       el.style.opacity = '1'; el.style.transform = 'none';
     });
     document.querySelectorAll('[data-roller]').forEach(r => r.classList.add('open'));
-    document.querySelectorAll('[data-count]').forEach(el => {
-      el.textContent = (parseFloat(el.dataset.count) || 0).toLocaleString('ru-RU') + (el.dataset.suffix || '');
-    });
+    document.querySelectorAll('[data-count]').forEach(setFinalCounter);
+  };
+
+  if (noMotion || !('IntersectionObserver' in window)) {
+    showWithoutMotion();
     return;
   }
 
-  document.querySelectorAll('.fade-up:not(.stagger-child)').forEach(el => {
-    inView(el, () => { animate(el, { opacity: [0, 1], y: [32, 0] }, { duration: 0.55, easing: ease }); }, { margin: '-60px' });
-  });
-  document.querySelectorAll('.fade-in').forEach(el => {
-    inView(el, () => { animate(el, { opacity: [0, 1] }, { duration: 0.65, easing: ease }); }, { margin: '-60px' });
-  });
-  document.querySelectorAll('.fade-left').forEach(el => {
-    inView(el, () => { animate(el, { opacity: [0, 1], x: [-32, 0] }, { duration: 0.55, easing: ease }); }, { margin: '-60px' });
-  });
-  document.querySelectorAll('.fade-right').forEach(el => {
-    inView(el, () => { animate(el, { opacity: [0, 1], x: [36, 0] }, { duration: 0.55, easing: ease }); }, { margin: '-60px' });
-  });
-  document.querySelectorAll('.zoom-in').forEach(el => {
-    inView(el, () => { animate(el, { opacity: [0, 1], scale: [0.94, 1] }, { duration: 0.6, easing: ease }); }, { margin: '-60px' });
-  });
-  document.querySelectorAll('.stagger-parent').forEach(parent => {
-    const children = parent.querySelectorAll('.stagger-child');
-    if (!children.length) return;
-    inView(parent, () => {
-      animate(children, { opacity: [0, 1], y: [24, 0] }, { duration: 0.45, delay: stagger(0.08), easing: ease });
-    }, { margin: '-40px' });
-  });
+  const observeOnce = (elements, callback, rootMargin = '0px 0px -60px 0px') => {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        callback(entry.target);
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin });
+    elements.forEach(el => observer.observe(el));
+  };
 
-  /* Marketing: roller shutter reveal */
-  document.querySelectorAll('[data-roller]').forEach(roller => {
-    inView(roller, () => { setTimeout(() => roller.classList.add('open'), 450); }, { margin: '-80px' });
-  });
-
-  /* Marketing: animated counters */
-  document.querySelectorAll('[data-count]').forEach(el => {
-    const target = parseFloat(el.dataset.count);
+  observeOnce([...document.querySelectorAll('.fade-up:not(.stagger-child), .fade-in, .fade-left, .fade-right, .zoom-in')], reveal);
+  observeOnce([...document.querySelectorAll('.stagger-parent')], parent => {
+    parent.querySelectorAll('.stagger-child').forEach((child, index) => {
+      window.setTimeout(() => reveal(child), index * 80);
+    });
+  }, '0px 0px -40px 0px');
+  observeOnce([...document.querySelectorAll('[data-roller]')], roller => {
+    window.setTimeout(() => roller.classList.add('open'), 450);
+  }, '0px 0px -80px 0px');
+  observeOnce([...document.querySelectorAll('[data-count]')], el => {
+    const target = parseFloat(el.dataset.count) || 0;
     const suffix = el.dataset.suffix || '';
-    inView(el, () => {
-      const start = performance.now();
-      const dur = 1400;
-      const tick = now => {
-        const p = Math.min((now - start) / dur, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * eased).toLocaleString('ru-RU') + suffix;
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { margin: '-40px' });
-  });
+    const started = performance.now();
+    const duration = 1400;
+    const tick = now => {
+      const progress = Math.min((now - started) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(target * eased).toLocaleString('ru-RU') + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, '0px 0px -40px 0px');
 
 });

@@ -1,5 +1,8 @@
 {
-  "dependencies": {
-    "motion": "^12.40.0"
+  "scripts": {
+    "build:css": "tailwindcss -i tailwind.input.css -o assets/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
   }
 }
