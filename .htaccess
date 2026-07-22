@@ -1,19 +1,15 @@
 RewriteEngine On
 
-# --- Канонизация: только https и без www (301) ---
+# --- Убираем www (301 на адрес без www, по https) ---
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
-
-RewriteCond %{HTTPS} !=on
-RewriteCond %{HTTP:X-Forwarded-Proto} !https
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
 # --- Каталог и карточки товаров рендерятся PHP из данных админки ---
 # Список каталога
 RewriteRule ^catalog\.html$ /catalog.php [L,QSA]
 # Карточка модели по «чистому» адресу /catalog/<slug>.html
 RewriteRule ^catalog/([a-z0-9-]+)\.html$ /product.php?slug=$1 [L,QSA]
-# Старый адрес карточки (и ссылка из админки) product.html?m=... -> PHP (внутри 301 на чистый адрес)
+# Старый адрес карточки и ссылка из админки: product.html?m=... -> PHP (внутри 301 на чистый адрес)
 RewriteRule ^product\.html$ /product.php [L,QSA]
 
 # --- Динамический sitemap из каталога и статей ---
