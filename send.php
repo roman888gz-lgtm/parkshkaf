@@ -12,6 +12,81 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+const RATE_LIMIT = 8;
+const RATE_WINDOW = 600;
+
+function clientIp(): string
+{
+    // nginx на хостинге передаёт реальный адрес в X-Real-IP / X-Forwarded-For.
+    // Приватные и служебные диапазоны отбрасываем, иначе все клиенты получат один ключ.
+    $candidates = array();
+    if (!empty($_SERVER['HTTP_X_REAL_IP'])) {
+        $candidates[] = (string) $_SERVER['HTTP_X_REAL_IP'];
+    }
+    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $parts = explode(',', (string) $_SERVER['HTTP_X_FORWARDED_FOR']);
+        $candidates[] = trim($parts[0]);
+    }
+    $candidates[] = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    foreach ($candidates as $candidate) {
+        if (filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return $candidate;
+        }
+    }
+    $fallback = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    return $fallback !== '' ? $fallback : '0.0.0.0';
+}
+
+/**
+ * Простой файловый лимит по IP: хранит метки времени в _data/ratelimit (закрыт снаружи).
+ * Возвращает true, если лимит уже исчерпан.
+ */
+function rateLimitHit(string $bucket, int $limit, int $window): bool
+{
+    $dir = __DIR__ . '/_data/ratelimit';
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+        return false;
+    }
+    $file = $dir . '/' . hash('sha256', $bucket) . '.json';
+    $now = time();
+    $hits = array();
+    if (is_file($file)) {
+        $data = json_decode((string) @file_get_contents($file), true);
+        if (is_array($data) && isset($data['hits']) && is_array($data['hits'])) {
+            $hits = $data['hits'];
+        }
+    }
+    $hits = array_values(array_filter($hits, function ($ts) use ($now, $window) {
+        return is_int($ts) && $ts > $now - $window;
+    }));
+    if (count($hits) >= $limit) {
+        return true;
+    }
+    $hits[] = $now;
+    @file_put_contents($file, json_encode(array('hits' => $hits)), LOCK_EX);
+    if (function_exists('random_int') && random_int(1, 50) === 1) {
+        foreach ((array) glob($dir . '/*.json') as $old) {
+            if (is_file($old) && filemtime($old) < $now - 86400) {
+                @unlink($old);
+            }
+        }
+    }
+    return false;
+}
+
+// Honeypot: скрытое поле заполняют только боты. Отвечаем «ok», чтобы не подсказывать.
+if (trim((string) ($_POST['company'] ?? '')) !== '') {
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+if (rateLimitHit('lead:' . clientIp(), RATE_LIMIT, RATE_WINDOW)) {
+    http_response_code(429);
+    header('Retry-After: ' . RATE_WINDOW);
+    echo json_encode(['ok' => false, 'error' => 'Too many requests']);
+    exit;
+}
+
 function cleanValue(string $value, int $limit = 1000): string
 {
     $value = trim(str_replace(["\r", "\n"], ' ', $value));

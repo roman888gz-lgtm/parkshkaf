@@ -95,6 +95,17 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   document.querySelectorAll('form[data-form]').forEach(form => {
+    // Honeypot: скрытое поле, которое заполняют только боты.
+    if (!form.querySelector('input[name="company"]')) {
+      const hp = document.createElement('input');
+      hp.type = 'text';
+      hp.name = 'company';
+      hp.tabIndex = -1;
+      hp.autocomplete = 'off';
+      hp.setAttribute('aria-hidden', 'true');
+      hp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none';
+      form.appendChild(hp);
+    }
     assignFieldNames(form);
     form.addEventListener('submit', async e => {
       e.preventDefault();

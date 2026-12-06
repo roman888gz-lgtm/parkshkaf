@@ -1,5 +1,17 @@
 RewriteEngine On
 
+Options -Indexes
+
+# --- Закрываем служебные файлы и dotfiles (.gitignore, .env, .git) ---
+<IfModule mod_authz_core.c>
+  <FilesMatch "^\.">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+
+# --- Дубликат каталога со слэшем -> канонический URL ---
+RewriteRule ^catalog/$ /catalog.html [R=301,L]
+
 # --- Убираем www (301 на адрес без www, по https) ---
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
