@@ -11,6 +11,7 @@ pk_url($out, PK_SITE . '/catalog.html', $today, '0.9', 'weekly');
 pk_url($out, PK_SITE . '/about.html', $today, '0.6', 'monthly');
 pk_url($out, PK_SITE . '/delivery.html', $today, '0.7', 'monthly');
 pk_url($out, PK_SITE . '/works.html', $today, '0.8', 'weekly');
+pk_url($out, PK_SITE . '/parking-zhk-simvol.html', $today, '0.7', 'monthly');
 pk_url($out, PK_SITE . '/contacts.html', $today, '0.7', 'monthly');
 foreach (pk_load_models() as $m) {
     pk_url($out, PK_SITE . '/catalog/' . $m['slug'] . '.html', $today, '0.8', 'monthly');
