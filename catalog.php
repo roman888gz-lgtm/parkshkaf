@@ -74,10 +74,25 @@ header('Content-Type: text/html; charset=UTF-8');
 </div>
 <?php endif; ?>
 
-<div class="mt-10 bg-[#f4f6f8] rounded-xl p-6 text-center">
-<p class="text-[#1a1f29] font-semibold mb-1">Нестандартный размер — не проблема</p>
-<p class="text-[#5b6470] text-sm mb-4">Изготавливаем шкафы под любой проём. Оставьте заявку — рассчитаем стоимость.</p>
-<a href="/contacts.html" class="btn-accent inline-flex px-5 py-3 rounded-lg font-semibold text-sm">Получить расчёт</a>
+<div class="mt-10 bg-[#f4f6f8] rounded-xl p-6 sm:p-8">
+<div class="grid lg:grid-cols-2 gap-6 lg:gap-10 items-center">
+  <div>
+    <p class="text-[#1a1f29] font-semibold mb-1">Нестандартный размер — не проблема</p>
+    <p class="text-[#5b6470] text-sm mb-4">Изготавливаем шкафы под любой проём. Оставьте номер — перезвоним в течение 30 минут, подберём комплектацию и назовём цену.</p>
+    <a href="tel:+74999645669" class="inline-flex items-center gap-2 text-[#1B3A5B] font-bold text-lg">+7 (499) 964-56-69</a>
+    <p class="text-xs text-gray-400 mt-1">Пн–Пт 9:00–19:00, Сб 10:00–16:00</p>
+  </div>
+  <form name="lead-catalog" method="POST" data-form class="space-y-3">
+    <input type="text" class="form-input" placeholder="Ваше имя" required/>
+    <input type="tel" class="form-input" placeholder="+7 (___) ___-__-__" required/>
+    <div class="consent-row">
+      <input type="checkbox" data-consent required id="consent-catalog"/>
+      <label for="consent-catalog">Я согласен(на) на обработку <a href="/privacy.html" target="_blank">персональных данных</a> и принимаю условия <a href="/consent.html" target="_blank">согласия</a>.</label>
+    </div>
+    <button type="submit" class="btn-accent w-full py-3 rounded-lg font-semibold text-sm cursor-pointer">Получить расчёт</button>
+    <div data-success class="hidden text-center py-2 text-green-700 font-semibold text-sm bg-green-50 rounded-lg border border-green-200">Спасибо! Заявка принята, перезвоним в течение 30 минут.</div>
+  </form>
+</div>
 </div>
 </div></section>
 <?php pk_footer(); ?>

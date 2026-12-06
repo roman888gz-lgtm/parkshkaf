@@ -1,4 +1,6 @@
 (function () {
+  // Если статический JSON-LD уже вставлен в HTML — не дублируем граф.
+  if (document.querySelector('script[data-org-ld]')) return;
   const siteUrl = 'https://parkshkaf.ru';
   const organization = {
     '@context': 'https://schema.org',

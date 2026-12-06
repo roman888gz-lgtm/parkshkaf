@@ -129,6 +129,10 @@ document.addEventListener('DOMContentLoaded', () => {
         form.querySelectorAll('input,textarea').forEach(el => { el.disabled = true; });
         if (success) success.classList.remove('hidden');
         if (btn) btn.classList.add('hidden');
+        // Отдельная страница «спасибо» — URL-цель для Метрики и понятный финал для клиента.
+        if (window.location.pathname !== '/thanks.html') {
+          window.setTimeout(function () { window.location.assign('/thanks.html'); }, 400);
+        }
       } catch (error) {
         if (btn) { btn.disabled = false; btn.textContent = originalButtonText; }
         showFormError(form, 'Не удалось отправить заявку. Позвоните нам по телефону +7 (499) 964-56-69.');
